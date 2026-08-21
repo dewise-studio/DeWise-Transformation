@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeWise Transformation Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --card-bg: #ffffff;
+      --border-light: #e2e8f0;
+      --border-focus: #2563eb;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-emerald: #059669;
+      --accent-yellow: #d97706;
+      --accent-purple: #7c3aed;
+      --input-bg: #f1f5f9;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01);
+      --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top Navigation Bar */
+    .navbar { background: var(--card-bg); border-bottom: 1px solid var(--border-light); padding: 12px 32px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-sm); }
+    .brand-logo { font-size: 1.5rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.03em; display: flex; align-items: center; gap: 10px; }
+    .brand-logo span { color: var(--accent-blue); background: linear-gradient(135deg, #2563eb, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    /* Enlarged Circular Logo Container */
+    .brand-avatar-badge { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 2.5px solid var(--border-light); box-shadow: var(--shadow-md); background: #ffffff; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .brand-avatar-badge:hover { transform: scale(1.05); border-color: var(--accent-blue); }
+    .brand-avatar-badge img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+    /* Main Workspace */
+    .app-workspace { display: grid; grid-template-columns: 450px 1fr; gap: 28px; padding: 32px; max-width: 1650px; margin: 0 auto; width: 100%; flex: 1; }
+
+    /* Control Panel Card */
+    .panel-card { background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 20px; }
+    
+    /* Navigation Segmented Tabs */
+    .tab-bar { display: flex; background: var(--input-bg); padding: 5px; border-radius: 12px; border: 1px solid var(--border-light); gap: 4px; }
+    .tab-item { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; border-radius: 8px; transition: all 0.2s ease; text-align: center; }
+    .tab-item.active { background: var(--card-bg); color: var(--accent-blue); box-shadow: var(--shadow-sm); }
+
+    /* Form Fields */
+    .form-field { display: flex; flex-direction: column; gap: 8px; }
+    .form-field label { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+    
+    input[type="text"], input[type="password"], textarea, select { width: 100%; background: var(--input-bg); border: 1.5px solid var(--border-light); border-radius: 10px; padding: 12px 14px; color: var(--text-main); font-size: 0.92rem; font-weight: 500; transition: all 0.2s; }
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-blue); background: #ffffff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+    textarea { resize: vertical; min-height: 100px; }
+
+    .dropzone-box { border: 2px dashed var(--border-light); background: var(--input-bg); border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+    .dropzone-box:hover { border-color: var(--accent-blue); background: #eff6ff; }
+    .dropzone-box input { display: none; }
+    .preview-image { max-width: 100%; max-height: 180px; border-radius: 8px; display: none; margin-top: 10px; box-shadow: var(--shadow-sm); }
+
+    /* Action Button */
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border: none; padding: 15px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3); }
+    .btn-primary:hover { opacity: 0.95; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* Output Section Card */
+    .stage-card { background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 580px; position: relative; }
+
+    .empty-state-view { text-align: center; color: var(--text-muted); max-width: 380px; }
+    .empty-state-view svg { width: 56px; height: 56px; margin-bottom: 16px; stroke: #94a3b8; }
+    .empty-state-view h3 { font-size: 1.1rem; color: var(--text-main); font-weight: 700; margin-bottom: 6px; }
+
+    .loading-view { display: none; text-align: center; }
+    .pulse-ring { width: 54px; height: 54px; border: 4px solid #e2e8f0; border-top-color: var(--accent-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Video Player View */
+    .media-viewport { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    video { width: 100%; max-height: 520px; border-radius: 12px; background: #000; display: none; box-shadow: var(--shadow-lg); }
+
+    .action-bar { display: none; margin-top: 20px; width: 100%; text-align: center; }
+    .btn-download-media { background: var(--accent-emerald); color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-size: 0.9rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+
+    /* Vault Records Gallery */
+    .vault-layout { width: 100%; display: none; flex-direction: column; gap: 16px; height: 100%; }
+    .vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; max-height: 580px; overflow-y: auto; padding-right: 6px; }
+    .vault-card { background: #ffffff; border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; }
+    .vault-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .vault-card video { display: block; width: 100%; height: 170px; object-fit: cover; }
+    .vault-details { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .vault-title { font-size: 0.85rem; color: var(--text-main); font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .vault-tag { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--accent-blue); background: #eff6ff; padding: 2px 8px; border-radius: 4px; width: fit-content; }
+    .vault-buttons { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-sm-action { padding: 8px 12px; font-size: 0.78rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; text-decoration: none; text-align: center; flex: 1; }
+    .btn-sm-dl { background: var(--accent-blue); color: #fff; }
+    .btn-sm-del { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+    @media (max-width: 1100px) {
+      .app-workspace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand-logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      DeWise <span>Transformation Studio</span>
+    </div>
+    
+    <!-- Enlarged Circular Image Container -->
+    <div class="brand-avatar-badge">
+      <img src="trans.png" alt="DeWise Logo" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\' fill=\'%232563eb\'><circle cx=\'50\' cy=\'50\' r=\'50\'/></svg>'">
+    </div>
+  </nav>
+
+  <main class="app-workspace">
+    <section class="panel-card">
+      <div class="tab-bar">
+        <button class="tab-item active" onclick="switchTab('t2v')">Text to Video</button>
+        <button class="tab-item" onclick="switchTab('i2v')">Image Anim</button>
+        <button class="tab-item" onclick="switchTab('talk')">Avatar</button>
+        <button class="tab-item" onclick="switchTab('vault')">Vault</button>
+      </div>
+
+      <div class="form-field">
+        <label for="apiKey">Fal.ai API Credentials</label>
+        <input type="password" id="apiKey" placeholder="Paste Fal.ai Secret Key" onchange="persistKey()">
+      </div>
+
+      <!-- Text-to-Video Section -->
+      <div id="t2vControls">
+        <div class="form-field">
+          <label for="t2vPrompt">Prompt Description</label>
+          <textarea id="t2vPrompt" placeholder="Describe camera movement, atmosphere, visual details, lighting, and action..."></textarea>
+        </div>
+      </div>
+
+      <!-- Image-to-Video Section -->
+      <div id="i2vControls" style="display: none;">
+        <div class="form-field">
+          <label>Source Image</label>
+          <div class="dropzone-box" onclick="document.getElementById('sourceImage').click()">
+            <span id="uploadTxt" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Click or Drag & Drop Image Asset</span>
+            <input type="file" id="sourceImage" accept="image/*" onchange="handleSourceImage(event)">
+            <img id="previewSourceImg" class="preview-image" alt="Source Asset Preview">
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="i2vPrompt">Motion Script</label>
+          <input type="text" id="i2vPrompt" placeholder="Describe movement (e.g. Slow pan right, wind blowing hair)">
+        </div>
+      </div>
+
+      <!-- Avatar Section -->
+      <div id="talkControls" style="display: none;">
+        <div class="form-field">
+          <label>Face Portrait</label>
+          <div class="dropzone-box" onclick="document.getElementById('avatarImage').click()">
+            <span id="avatarTxt" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Click to Upload Face Portrait</span>
+            <input type="file" id="avatarImage" accept="image/*" onchange="handleAvatarImage(event)">
+            <img id="previewAvatarImg" class="preview-image" alt="Avatar Asset Preview">
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="talkScript">Speech Text</label>
+          <textarea id="talkScript" placeholder="Type the text script you want this character to speak out loud..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-field" id="ratioField">
+        <label for="aspectRatio">Aspect Ratio</label>
+        <select id="aspectRatio">
+          <option value="16:9">16:9 Landscape (Desktop/YouTube)</option>
+          <option value="9:16">9:16 Vertical (Reels/TikTok/Shorts)</option>
+          <option value="1:1">1:1 Square (Social Feed)</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" id="executeBtn" onclick="runTransformation()">
+        <span>Execute Transformation</span>
+      </button>
+    </section>
+
+    <section class="stage-card">
+      <div id="emptyView" class="empty-state-view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <h3>Ready to Render</h3>
+        <p style="font-size: 0.85rem;">Set up your parameters in the control panel and initiate generation.</p>
+      </div>
+
+      <div id="loadingView" class="loading-view">
+        <div class="pulse-ring"></div>
+        <h3 id="loaderTitle" style="color: var(--text-main); font-size: 1.1rem; font-weight: 700;">Processing Request...</h3>
+        <p id="loaderSub" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Communicating with cloud rendering nodes...</p>
+      </div>
+
+      <div class="media-viewport" id="viewportArea">
+        <video id="outputVideo" controls autoplay loop playsinline></video>
+        <div id="actionBox" class="action-bar">
+          <a id="downloadBtn" href="#" target="_blank" download="dewise_video.mp4" class="btn-download-media">
+            Download Rendered Video
+          </a>
+        </div>
+      </div>
+
+      <!-- Vault Gallery -->
+      <div id="vaultArea" class="vault-layout">
+        <h3 style="color: var(--text-main); font-size: 1rem; font-weight: 700;">Transformation Collection</h3>
+        <div id="vaultGrid" class="vault-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let activeTab = 't2v';
+    let imgBase64 = null;
+    let avatarBase64 = null;
+    let db = null;
+
+    // Database Setup
+    const dbReq = indexedDB.open("DeWiseVaultDB", 1);
+    dbReq.onupgradeneeded = (e) => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains("renders")) {
+        db.createObjectStore("renders", { keyPath: "id", autoIncrement: true });
+      }
+    };
+    dbReq.onsuccess = (e) => { db = e.target.result; };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('dewise_fal_key');
+      if (savedKey) document.getElementById('apiKey').value = savedKey;
+    });
+
+    function persistKey() {
+      const val = document.getElementById('apiKey').value.trim();
+      if (val) localStorage.setItem('dewise_fal_key', val);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const isVault = tab === 'vault';
+      document.getElementById('t2vControls').style.display = tab === 't2v' ? 'block' : 'none';
+      document.getElementById('i2vControls').style.display = tab === 'i2v' ? 'block' : 'none';
+      document.getElementById('talkControls').style.display = tab === 'talk' ? 'block' : 'none';
+      document.getElementById('ratioField').style.display = (tab === 'talk' || isVault) ? 'none' : 'flex';
+      document.getElementById('executeBtn').style.display = isVault ? 'none' : 'flex';
+
+      if (isVault) {
+        document.getElementById('emptyView').style.display = 'none';
+        document.getElementById('viewportArea').style.display = 'none';
+        document.getElementById('vaultArea').style.display = 'flex';
+        fetchVaultItems();
+      } else {
+        document.getElementById('vaultArea').style.display = 'none';
+        document.getElementById('viewportArea').style.display = 'flex';
+      }
+    }
+
+    function handleSourceImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        imgBase64 = evt.target.result;
+        const img = document.getElementById('previewSourceImg');
+        img.src = imgBase64;
+        img.style.display = 'block';
+        document.getElementById('uploadTxt').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAvatarImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        avatarBase64 = evt.target.result;
+        const img = document.getElementById('previewAvatarImg');
+        img.src = avatarBase64;
+        img.style.display = 'block';
+        document.getElementById('avatarTxt').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateLoader(loading, title = '', sub = '') {
+      document.getElementById('emptyView').style.display = 'none';
+      document.getElementById('loadingView').style.display = loading ? 'block' : 'none';
+      document.getElementById('executeBtn').disabled = loading;
+      
+      if (title) document.getElementById('loaderTitle').innerText = title;
+      if (sub) document.getElementById('loaderSub').innerText = sub;
+    }
+
+    async function runTransformation() {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      if (!apiKey) return alert("Please enter a valid Fal.ai API key.");
+
+      persistKey();
+
+      let endpoint = "";
+      let payload = {};
+      let promptText = "";
+
+      if (activeTab === 't2v') {
+        promptText = document.getElementById('t2vPrompt').value.trim();
+        if (!promptText) return alert("Please specify a prompt.");
+        endpoint = "https://fal.run/fal-ai/ltx-video";
+        payload = { prompt: promptText, aspect_ratio: document.getElementById('aspectRatio').value };
+      } 
+      else if (activeTab === 'i2v') {
+        promptText = document.getElementById('i2vPrompt').value.trim() || "Dynamic motion";
+        if (!imgBase64) return alert("Please upload an image file.");
+        endpoint = "https://fal.run/fal-ai/ltx-video/image-to-video";
+        payload = { prompt: promptText, image_url: imgBase64 };
+      } 
+      else if (activeTab === 'talk') {
+        promptText = document.getElementById('talkScript').value.trim();
+        if (!avatarBase64) return alert("Please upload a portrait photo.");
+        if (!promptText) return alert("Please specify the speech script.");
+        endpoint = "https://fal.run/fal-ai/sadtalker";
+        payload = { source_image_url: avatarBase64, driven_text: promptText };
+      }
+
+      updateLoader(true, "Allocating Compute Nodes...", "Transmitting payload to Fal.ai engine");
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Authorization": `Key ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.detail || "Transformation failed.");
+        }
+
+        updateLoader(true, "Rendering Frames & Audio...", "Processing synthesis workflow");
+
+        const resData = await response.json();
+        const videoUrl = resData.video ? resData.video.url : (resData.file ? resData.file.url : (resData.url ? resData.url : null));
+
+        if (videoUrl) {
+          storeInVault(videoUrl, promptText, activeTab);
+          showVideo(videoUrl);
+        } else {
+          throw new Error("No output video returned from model payload.");
+        }
+
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+        updateLoader(false);
+        document.getElementById('emptyView').style.display = 'block';
+      }
+    }
+
+    function showVideo(url) {
+      updateLoader(false);
+      const vid = document.getElementById('outputVideo');
+      const box = document.getElementById('actionBox');
+      const link = document.getElementById('downloadBtn');
+
+      vid.src = url;
+      vid.style.display = 'block';
+      link.href = url;
+      box.style.display = 'block';
+      vid.play();
+    }
+
+    function storeInVault(url, prompt, mode) {
+      if (!db) return;
+      const tx = db.transaction("renders", "readwrite");
+      tx.objectStore("renders").add({
+        url: url,
+        prompt: prompt,
+        mode: mode,
+        date: new Date().toLocaleDateString()
+      });
+    }
+
+    function fetchVaultItems() {
+      if (!db) return;
+      const grid = document.getElementById('vaultGrid');
+      grid.innerHTML = "";
+
+      const tx = db.transaction("renders", "readonly");
+      const request = tx.objectStore("renders").getAll();
+
+      request.onsuccess = () => {
+        const records = request.result;
+        if (records.length === 0) {
+          grid.innerHTML = "<p style='color: var(--text-muted); font-size: 0.85rem;'>No saved media in your collection yet.</p>";
+          return;
+        }
+
+        records.reverse().forEach(item => {
+          const card = document.createElement('div');
+          card.className = "vault-card";
+          card.innerHTML = `
+            <video src="${item.url}" controls></video>
+            <div class="vault-details">
+              <span class="vault-tag">${item.mode}</span>
+              <div class="vault-title">${item.prompt}</div>
+              <div class="vault-buttons">
+                <a href="${item.url}" target="_blank" download class="btn-sm-action btn-sm-dl">Download MP4</a>
+                <button class="btn-sm-action btn-sm-del" onclick="removeVaultItem(${item.id})">Remove</button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      };
+    }
+
+    function removeVaultItem(id) {
+      if (!db) return;
+      const tx = db.transaction("renders", "readwrite");
+      tx.objectStore("renders").delete(id);
+      tx.oncomplete = () => fetchVaultItems();
+    }
+  </script>
+</body>
+</html>
